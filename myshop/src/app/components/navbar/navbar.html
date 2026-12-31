@@ -1,0 +1,86 @@
+<aside class="fixed inset-y-0 left-0 z-[100] flex w-60 flex-col gap-1 bg-gradient-to-b from-indigo-950 to-indigo-900 px-3 print:hidden">
+  <a routerLink="/products" class="flex items-center gap-3 px-3 pt-6 pb-7 text-lg font-extrabold tracking-tight text-white no-underline">
+    <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-400 to-purple-400 text-sm font-extrabold">M</span>
+    <span>MyShop</span>
+  </a>
+  <nav class="flex flex-col gap-0.5">
+    <a
+      routerLink="/products"
+      routerLinkActive="bg-white/10 text-white font-semibold shadow-[inset_3px_0_0_0_#a5b4fc]"
+      class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-indigo-200 no-underline transition-colors hover:bg-white/10 hover:text-white"
+    >
+      <span class="text-sm leading-none">🛍️</span> Products
+    </a>
+    <a
+      routerLink="/categories"
+      routerLinkActive="bg-white/10 text-white font-semibold shadow-[inset_3px_0_0_0_#a5b4fc]"
+      class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-indigo-200 no-underline transition-colors hover:bg-white/10 hover:text-white"
+    >
+      <span class="text-sm leading-none">🗂️</span> Categories
+    </a>
+    @if (auth.isAdmin()) {
+    <a
+      routerLink="/products/add"
+      routerLinkActive="bg-white/10 text-white font-semibold shadow-[inset_3px_0_0_0_#a5b4fc]"
+      class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-indigo-200 no-underline transition-colors hover:bg-white/10 hover:text-white"
+    >
+      <span class="text-sm leading-none">➕</span> Add Product
+    </a>
+    }
+    @if (!auth.isAdmin()) {
+      <a
+        routerLink="/cart"
+        routerLinkActive="bg-white/10 text-white font-semibold shadow-[inset_3px_0_0_0_#a5b4fc]"
+        class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-indigo-200 no-underline transition-colors hover:bg-white/10 hover:text-white"
+      >
+        <span class="text-sm leading-none">🛒</span> Cart
+      </a>
+    }
+    @if (auth.isAdmin()) {
+      <a
+        routerLink="/users"
+        routerLinkActive="bg-white/10 text-white font-semibold shadow-[inset_3px_0_0_0_#a5b4fc]"
+        class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-indigo-200 no-underline transition-colors hover:bg-white/10 hover:text-white"
+      >
+        <span class="text-sm leading-none">👥</span> Users
+      </a>
+      <a
+        routerLink="/roles"
+        routerLinkActive="bg-white/10 text-white font-semibold shadow-[inset_3px_0_0_0_#a5b4fc]"
+        class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-indigo-200 no-underline transition-colors hover:bg-white/10 hover:text-white"
+      >
+        <span class="text-sm leading-none">🔑</span> Roles
+      </a>
+    }
+  </nav>
+</aside>
+
+<header class="fixed top-0 left-60 right-0 z-[90] flex h-16 items-center justify-end border-b border-slate-200 bg-white/85 px-8 backdrop-blur-sm print:hidden dark:border-slate-800 dark:bg-slate-950/85">
+  <div class="flex items-center gap-4">
+    <button
+      type="button"
+      (click)="theme.toggle()"
+      [attr.aria-label]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'"
+      [attr.aria-pressed]="theme.isDark()"
+      class="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-base transition hover:bg-slate-100 active:scale-95 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800"
+    >
+      @if (theme.isDark()) {
+        ☀️
+      } @else {
+        🌙
+      }
+    </button>
+    <div #menu class="relative" (keydown.escape)="menuOpen.set(false)">
+      <button type="button" (click)="menuOpen.set(!menuOpen())" [attr.aria-expanded]="menuOpen()" aria-haspopup="true" class="flex items-center gap-2.5 hover:opacity-80">
+        <span class="text-sm font-semibold">{{ auth.profile()?.name }}</span>
+        <span class="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 text-sm font-bold text-white shadow-sm">{{ auth.profile()?.name?.charAt(0) }}</span>
+      </button>
+      @if (menuOpen()) {
+        <div class="absolute right-0 mt-2 flex w-40 flex-col overflow-hidden rounded-lg border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-700 dark:bg-slate-900">
+          <a routerLink="/profile" (click)="menuOpen.set(false)" class="px-4 py-2 text-sm font-medium text-inherit no-underline hover:bg-slate-100 dark:hover:bg-slate-800">Profile</a>
+          <button type="button" (click)="logout()" class="px-4 py-2 text-left text-sm font-medium text-red-600 hover:bg-slate-100 dark:text-red-400 dark:hover:bg-slate-800">Logout</button>
+        </div>
+      }
+    </div>
+  </div>
+</header>

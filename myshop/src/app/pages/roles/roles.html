@@ -1,0 +1,83 @@
+<div class="mb-6 flex items-center justify-between gap-3">
+  <h1 class="text-2xl font-bold tracking-tight">Roles</h1>
+  <button type="button" (click)="adding.set(true)" class="rounded-lg bg-emerald-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 active:scale-95">Add Role</button>
+</div>
+
+@if (adding()) {
+  <form (ngSubmit)="addRole()" class="mb-6 flex flex-wrap gap-3">
+    <input name="newRoleName" [(ngModel)]="newRoleName" placeholder="Role name" aria-label="Role name" class="min-w-[220px] flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" />
+    <select name="newRoleAccess" [(ngModel)]="newRoleAccess" aria-label="Access" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900">
+      <option value="customer">Customer access</option>
+      <option value="admin">Admin access</option>
+    </select>
+    <button type="submit" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Save</button>
+    <button type="button" (click)="cancelAddRole()" class="rounded-lg bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">Cancel</button>
+  </form>
+}
+
+@if (roleError()) {
+  <p role="alert" class="mb-4 text-sm text-red-600 dark:text-red-400">{{ roleError() }}</p>
+}
+
+<div class="mb-8 grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-6">
+  @for (r of userService.roles(); track r.name) {
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <h2 class="mb-1 text-base font-semibold">{{ r.name }}</h2>
+      <p class="text-sm text-slate-500 dark:text-slate-400">
+        {{ r.access === 'admin' ? 'Products, Categories, Add Product, Users and Roles. No cart.' : 'Products, Categories and Cart only. Cannot add, edit or delete.' }}
+      </p>
+    </div>
+  }
+</div>
+
+<h2 class="mb-3 text-lg font-bold">Users</h2>
+<div class="mb-4 flex flex-wrap gap-3">
+  <input #q type="search" [value]="search()" (input)="search.set(q.value)" placeholder="Search name or username..." aria-label="Search users" class="min-w-[220px] flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" />
+  <select #f (change)="roleFilter.set(f.value)" aria-label="Filter by role" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900">
+    <option value="all">All roles</option>
+    @for (r of userService.roles(); track r.name) {
+      <option [value]="r.name">{{ r.name }}</option>
+    }
+  </select>
+  <select #s (change)="sort.set(s.value)" aria-label="Sort users" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900">
+    <option value="name-asc">Name (A-Z)</option>
+    <option value="name-desc">Name (Z-A)</option>
+    <option value="role-asc">Role (A-Z)</option>
+    <option value="role-desc">Role (Z-A)</option>
+  </select>
+</div>
+<div class="flex flex-col gap-2">
+  <div class="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)_110px_110px] items-center gap-3 px-4 text-sm font-semibold text-slate-500 dark:text-slate-400">
+    <span>Name</span><span>Role</span><span>Edit</span><span>Delete</span>
+  </div>
+
+  @for (user of users(); track user.username) {
+    <div class="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)_110px_110px] items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      @if (editing() === user.username) {
+        <div class="flex flex-col gap-2">
+          <input [(ngModel)]="editName" (keydown.enter)="saveEdit(user.username)" aria-label="Name" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 dark:border-slate-700 dark:bg-slate-900" />
+          <input type="password" [(ngModel)]="editPassword" (keydown.enter)="saveEdit(user.username)" aria-label="New password" placeholder="New password (optional)" autocomplete="new-password" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 dark:border-slate-700 dark:bg-slate-900" />
+        </div>
+        <select [(ngModel)]="editRole" [disabled]="userService.isLocked(user.username)" aria-label="Role" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 dark:border-slate-700 dark:bg-slate-900 disabled:opacity-50">
+          @for (r of userService.roles(); track r.name) {
+            <option [value]="r.name">{{ r.name }}</option>
+          }
+        </select>
+        <button type="button" (click)="saveEdit(user.username)" class="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-40">Save</button>
+        <button type="button" (click)="editing.set(null)" class="rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">Cancel</button>
+      } @else {
+        <span><strong>{{ user.name }}</strong> <span class="text-slate-500 dark:text-slate-400">({{ user.username }})</span></span>
+        <span>{{ user.role }}</span>
+        @if (deleting() === user.username) {
+          <button type="button" (click)="deleting.set(null)" class="rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">Cancel</button>
+          <button type="button" (click)="confirmDelete(user.username)" class="rounded-lg bg-red-500 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-red-600 disabled:opacity-40">Confirm</button>
+        } @else {
+          <button type="button" (click)="startEdit(user)" class="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-40">Edit</button>
+          <button type="button" (click)="deleting.set(user.username)" [disabled]="userService.isLocked(user.username)" class="rounded-lg bg-red-500 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-red-600 disabled:opacity-40">Delete</button>
+        }
+      }
+    </div>
+  } @empty {
+    <p class="text-sm text-slate-500 dark:text-slate-400">No users match.</p>
+  }
+</div>

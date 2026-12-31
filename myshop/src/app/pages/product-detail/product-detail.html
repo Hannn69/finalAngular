@@ -1,0 +1,30 @@
+<a routerLink="/" class="mb-5 inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 no-underline hover:underline dark:text-indigo-400">← Back to products</a>
+
+@if (message()) {
+  <p class="fixed top-6 left-1/2 z-[1000] flex -translate-x-1/2 items-center gap-2 rounded-lg bg-gradient-to-br from-emerald-500 to-emerald-600 px-5 py-3 text-sm font-semibold text-white shadow-lg animate-toast-drop">
+    <span class="flex h-5 w-5 items-center justify-center rounded-full bg-white/25 text-xs">✓</span>
+    {{ message() }}
+  </p>
+}
+
+@if (product) {
+  <div class="mb-4 grid grid-cols-2 gap-10 rounded-2xl border border-slate-200 bg-white p-8 shadow-md dark:border-slate-800 dark:bg-slate-900">
+    <img [src]="product.image" [alt]="product.name" class="h-96 w-full rounded-xl bg-slate-100 object-cover dark:bg-slate-800" />
+    <div>
+      <h1 class="mb-1 text-2xl font-bold tracking-tight">{{ product.name }}</h1>
+      <p class="text-sm text-slate-500 dark:text-slate-400">{{ product.category }}</p>
+      <p class="my-1 block text-xl font-bold text-emerald-600 dark:text-emerald-400">${{ product.price }}</p>
+      <p class="mb-6 leading-relaxed text-slate-500 dark:text-slate-400">{{ product.description || 'No description provided.' }}</p>
+      <div class="flex flex-wrap gap-2">
+        @if (!auth.isAdmin()) {
+          <button (click)="addToCart()" class="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-indigo-700 active:scale-95">Add to Cart</button>
+        }
+        @if (auth.isAdmin()) {
+          <a [routerLink]="['/products/edit', product.id]" class="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white no-underline transition hover:bg-indigo-700 active:scale-95">Edit</a>
+        }
+      </div>
+    </div>
+  </div>
+} @else {
+  <p class="text-slate-500 dark:text-slate-400">Product not found.</p>
+}
