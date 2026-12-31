@@ -6,7 +6,7 @@ The backend for the MyShop Angular app. Needs Node 22.9 or newer.
 
 ```
 npm install
-npm start      # http://localhost:3000/api
+npm start      # http://localhost:8080/api
 npm run dev    # same, but restarts when you change the code
 npm test
 ```
